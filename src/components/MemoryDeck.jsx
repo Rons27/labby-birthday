@@ -39,9 +39,8 @@ const cardVariants = {
     y: translateY,
     rotate: restingTilt,
     transition: {
-      type: "spring",
-      stiffness: 210,
-      damping: 25,
+      duration: 0.24,
+      ease: [0.22, 1, 0.36, 1],
     },
   }),
   exit: (dir) => ({
@@ -49,8 +48,8 @@ const cardVariants = {
     opacity: 0,
     rotate: (dir || 1) * 14,
     scale: 0.94,
-    transition: {
-      duration: 0.56,
+      transition: {
+        duration: 0.32,
       ease: [0.22, 1, 0.36, 1],
     },
   }),
@@ -106,27 +105,13 @@ function PolaroidCard({
         isChapterOneCard ? "border-pink-100/90" : "border-sky-100/90"
       } ${isTop ? "cursor-grab touch-pan-y" : "pointer-events-none"}`}
     >
-      {/* Polaroid Image Window with gentle Ken Burns zoom */}
+      {/* Keep the photo stationary while the card itself transitions. */}
       <div className="relative aspect-[4/3.9] w-full overflow-hidden rounded-[14px] bg-sky-50">
-        <motion.div
-          className="h-full w-full"
-          initial={{ scale: 1 }}
-          animate={
-            isTop && isAutoPlaying && !isDragging
-              ? { scale: 1.06 }
-              : { scale: 1 }
-          }
-          transition={{
-            duration: SLIDE_DURATION_MS / 1000,
-            ease: "easeOut",
-          }}
-        >
-          <PhotoFrame photo={photo} className="h-full w-full" />
-        </motion.div>
+        <PhotoFrame photo={photo} className="h-full w-full" />
 
         {/* Video-like slide progress bar at top of frame */}
         {isTop && isAutoPlaying && !isDragging && (
-          <div className="pointer-events-none absolute inset-x-2.5 top-2 z-10 h-1 overflow-hidden rounded-full bg-black/15 backdrop-blur-xs">
+          <div className="pointer-events-none absolute inset-x-2.5 top-2 z-10 h-1 overflow-hidden rounded-full bg-black/15">
             <motion.div
               key={`slide-progress-${photo.id}`}
               initial={{ scaleX: 0 }}
@@ -143,7 +128,7 @@ function PolaroidCard({
 
         {/* Subtle chapter ribbon */}
         <span
-          className={`absolute top-4.5 left-2.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold tracking-wider uppercase shadow-sm backdrop-blur-md ${
+          className={`absolute top-4.5 left-2.5 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-semibold tracking-wider uppercase shadow-sm ${
             isChapterOneCard ? "text-pink-600" : "text-sky-600"
           }`}
         >
@@ -154,7 +139,7 @@ function PolaroidCard({
         {isTop && (
           <motion.div
             style={{ opacity: keepOpacity }}
-            className="pointer-events-none absolute inset-0 flex items-center justify-center bg-sky-500/15 backdrop-blur-[1px]"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center bg-sky-500/15"
           >
             <div className="flex items-center gap-1.5 rounded-full border-2 border-white bg-gradient-to-r from-pink-500 to-sky-500 px-4 py-1.5 text-sm font-semibold text-white shadow-lg">
               <Heart className="h-4 w-4 fill-white" />
