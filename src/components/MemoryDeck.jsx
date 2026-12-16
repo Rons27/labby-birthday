@@ -129,13 +129,14 @@ function PolaroidCard({
           <div className="pointer-events-none absolute inset-x-2.5 top-2 z-10 h-1 overflow-hidden rounded-full bg-black/15 backdrop-blur-xs">
             <motion.div
               key={`slide-progress-${photo.id}`}
-              initial={{ width: "0%" }}
-              animate={{ width: "100%" }}
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
               transition={{
                 duration: SLIDE_DURATION_MS / 1000,
                 ease: "linear",
               }}
-              className="h-full rounded-full bg-gradient-to-r from-pink-200 via-white to-sky-200 shadow-xs"
+              style={{ originX: 0 }}
+              className="h-full w-full rounded-full bg-gradient-to-r from-pink-200 via-white to-sky-200 shadow-xs"
             />
           </div>
         )}
@@ -207,6 +208,16 @@ export default function MemoryDeck({
   useEffect(() => {
     onTrackChange(currentTrack);
   }, [currentTrack, onTrackChange]);
+
+  // Decode upcoming photos before they reach the top of the deck so their
+  // file reads and image decoding do not compete with the slide transition.
+  useEffect(() => {
+    MEMORY_PHOTOS.slice(unlockedCount + 1, unlockedCount + 4).forEach((photo) => {
+      const image = new Image();
+      image.src = encodeURI(photo.src);
+      image.decode?.().catch(() => {});
+    });
+  }, [unlockedCount]);
 
   // Auto-advance from Chapter 1 milestone into Chapter 2
   useEffect(() => {

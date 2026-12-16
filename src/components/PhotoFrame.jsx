@@ -55,6 +55,8 @@ export default function PhotoFrame({ photo, className = "", compact = false }) {
       src={encodeURI(photo.src)}
       alt={photo.caption}
       draggable={false}
+      decoding="async"
+      loading="eager"
       onError={() => setHasError(true)}
       className={`object-cover select-none ${className}`}
     />
