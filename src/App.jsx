@@ -3,7 +3,11 @@ import { AnimatePresence } from "framer-motion";
 import PasscodeLock from "./components/PasscodeLock";
 import MemoryDeck from "./components/MemoryDeck";
 import BirthdayFinale from "./components/BirthdayFinale";
-import { CHAPTER_ONE_AUDIO, CHAPTER_TWO_AUDIO } from "./data/birthdayData";
+import {
+  CHAPTER_ONE_AUDIO,
+  CHAPTER_TWO_AUDIO,
+  MEMORY_PHOTOS,
+} from "./data/birthdayData";
 
 /**
  * 3-Stage Romantic Birthday Web Application
@@ -19,6 +23,14 @@ export default function App() {
 
   const chapter1AudioRef = useRef(null);
   const chapter2AudioRef = useRef(null);
+
+  const prepareOpeningMemories = useCallback(() => {
+    MEMORY_PHOTOS.slice(0, 2).forEach((photo) => {
+      const image = new Image();
+      image.src = encodeURI(photo.src);
+      image.decode?.().catch(() => {});
+    });
+  }, []);
 
   const activeTrack =
     stage === "lock" ? null : stage === "finale" ? "chapter2" : gameTrack;
@@ -153,6 +165,7 @@ export default function App() {
             {stage === "lock" && (
               <PasscodeLock
                 key="stage-lock"
+                onPrepareGame={prepareOpeningMemories}
                 onUnlock={() => {
                   setGameTrack("chapter1");
                   setStage("game");

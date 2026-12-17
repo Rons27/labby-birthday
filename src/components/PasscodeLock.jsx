@@ -4,7 +4,7 @@ import { Lock, Unlock, Sparkles, Heart, RotateCcw } from "lucide-react";
 import confetti from "canvas-confetti";
 import { HER_BIRTHDAY, LOCK_SCREEN_COPY } from "../data/birthdayData";
 
-export default function PasscodeLock({ onUnlock }) {
+export default function PasscodeLock({ onUnlock, onPrepareGame }) {
   const [digits, setDigits] = useState("");
   const [status, setStatus] = useState("idle"); // 'idle' | 'error' | 'unlocked'
   const [isFocused, setIsFocused] = useState(false);
@@ -15,6 +15,7 @@ export default function PasscodeLock({ onUnlock }) {
       if (code === HER_BIRTHDAY) {
         setStatus("unlocked");
         inputRef.current?.blur();
+        onPrepareGame?.();
         confetti({
           particleCount: 50,
           spread: 70,
@@ -26,13 +27,13 @@ export default function PasscodeLock({ onUnlock }) {
         }, 950);
       } else {
         setStatus("error");
-        setTimeout(() => {
+        setTimeout(() => { 
           setDigits("");
           inputRef.current?.focus();
         }, 550);
       }
     },
-    [onUnlock]
+    [onUnlock, onPrepareGame]
   );
 
   const handleInputChange = (e) => {
