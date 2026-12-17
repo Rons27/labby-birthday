@@ -25,7 +25,7 @@ import {
   CHAPTER_TWO_AUDIO,
 } from "../data/birthdayData";
 
-const SLIDE_DURATION_MS = 3000;
+const SLIDE_DURATION_MS = 4000;
 
 const cardVariants = {
   enter: {
@@ -197,7 +197,7 @@ export default function MemoryDeck({
   // Decode upcoming photos before they reach the top of the deck so their
   // file reads and image decoding do not compete with the slide transition.
   useEffect(() => {
-    MEMORY_PHOTOS.slice(unlockedCount + 1, unlockedCount + 4).forEach((photo) => {
+    MEMORY_PHOTOS.slice(unlockedCount + 1, unlockedCount + 2).forEach((photo) => {
       const image = new Image();
       image.src = encodeURI(photo.src);
       image.decode?.().catch(() => {});
