@@ -197,12 +197,58 @@ export default function MemoryDeck({
   // Decode upcoming photos before they reach the top of the deck so their
   // file reads and image decoding do not compete with the slide transition.
   useEffect(() => {
-    MEMORY_PHOTOS.slice(unlockedCount + 1, unlockedCount + 2).forEach((photo) => {
+    // The next card is already mounted in the visible stack. Decode the card
+    // after it so image work is done before that card reaches the top.
+    MEMORY_PHOTOS.slice(unlockedCount + 2, unlockedCount + 3).forEach((photo) => {
       const image = new Image();
       image.src = encodeURI(photo.src);
       image.decode?.().catch(() => {});
     });
   }, [unlockedCount]);
+
+  // Keep the phone display awake while autoplay is running. The browser
+  // releases wake locks when the page is hidden, so request one again when
+  // the user returns to the slideshow.
+  useEffect(() => {
+    if (!isAutoPlaying || isAllUnlocked || !("wakeLock" in navigator)) return;
+
+    let isActive = true;
+    let isRequestPending = false;
+    let wakeLock = null;
+
+    const requestWakeLock = async () => {
+      if (
+        !isActive ||
+        isRequestPending ||
+        document.visibilityState !== "visible"
+      ) {
+        return;
+      }
+
+      isRequestPending = true;
+      try {
+        wakeLock = await navigator.wakeLock.request("screen");
+        if (!isActive) await wakeLock.release();
+      } catch {
+        // Wake Lock is optional and may be unavailable or denied by the device.
+      } finally {
+        isRequestPending = false;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") requestWakeLock();
+    };
+
+    requestWakeLock();
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      isActive = false;
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      if (wakeLock && !wakeLock.released) wakeLock.release().catch(() => {});
+    };
+  }, [isAutoPlaying, isAllUnlocked]);
 
   // Auto-advance from Chapter 1 milestone into Chapter 2
   useEffect(() => {
