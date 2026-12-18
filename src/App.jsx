@@ -156,7 +156,7 @@ export default function App() {
       />
 
       {/* Centered Mobile-First App Container (390px–430px) */}
-      <main className="paper-grain relative flex min-h-dvh w-full max-w-[430px] flex-col overflow-x-hidden overflow-y-auto bg-[#FFF9FC] sm:min-h-[820px] sm:max-h-[92dvh] sm:rounded-[38px] sm:border sm:border-white/95 sm:shadow-[0_28px_70px_-20px_rgba(78,96,140,0.24)] no-scrollbar">
+      <main className="paper-grain relative flex min-h-dvh w-full max-w-[430px] flex-col overflow-x-hidden overflow-y-auto bg-[#FFF9FC] sm:min-h-[820px] sm:max-h-[92dvh] sm:rounded-[38px] sm:border sm:border-white/95 sm:shadow-[0_28px_70px_-20px_rgba(78,96,140,0.24)] md:max-w-[768px] no-scrollbar">
         {/* Soft inner top pink-to-sky gradient */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-60 bg-gradient-to-br from-pink-100/55 via-sky-100/40 to-transparent" />
 
